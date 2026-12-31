@@ -1,0 +1,6 @@
+{
+  "name": "Saathi — Bilingual Voice Assistant",
+  "description": "A Hindi and English voice assistant powered by Gemini with wake word detection, spoken replies, persistent memory, and interactive desktop tools.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
