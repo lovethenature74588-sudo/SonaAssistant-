@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, Package } from "lucide-react";
 import {
   ORIGINAL_SAATHI_APP_PYTHON,
   ORIGINAL_SAATHI_PYTHON,
@@ -9,6 +9,7 @@ import {
   SUNA_AUDIO_RING_VIEW_KT,
   SUNA_GITHUB_WORKFLOW,
 } from "../data/saathiScript";
+import { downloadAndroidProjectZip } from "../utils/androidProjectZip";
 import { triggerDownload } from "../utils/snapshot";
 
 type ScriptTarget = "android" | "windows";
@@ -16,6 +17,17 @@ type ScriptTarget = "android" | "windows";
 export const ScriptView: React.FC = () => {
   const [target, setTarget] = useState<ScriptTarget>("android");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isZipping, setIsZipping] = useState(false);
+
+  const handleDownloadZip = async () => {
+    if (isZipping) return;
+    setIsZipping(true);
+    try {
+      await downloadAndroidProjectZip();
+    } finally {
+      setIsZipping(false);
+    }
+  };
 
   const handleCopy = async (content: string, id: string) => {
     try {
@@ -52,7 +64,18 @@ export const ScriptView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isAndroid && (
+            <button
+              type="button"
+              onClick={handleDownloadZip}
+              disabled={isZipping}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60 whitespace-nowrap"
+            >
+              <Package className="h-3.5 w-3.5" />
+              {isZipping ? "Preparing ZIP..." : "Download Project ZIP"}
+            </button>
+          )}
           <div className="flex items-center gap-1 rounded-lg bg-[#EBEBE6] p-1">
             <button
               type="button"
@@ -84,26 +107,25 @@ export const ScriptView: React.FC = () => {
       {isAndroid ? (
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-[#E4E4E0] bg-white p-4">
-            <p className="text-xs font-semibold text-[#18181B]">01. Android Studio Project</p>
+            <p className="text-xs font-semibold text-[#18181B]">01. Download Project ZIP</p>
             <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
-              Create a new Empty Activity project with package{" "}
-              <span className="font-mono text-[11px] text-[#18181B]">com.example.suna</span>.
+              Includes Gradle setup, <span className="font-mono text-[11px] text-[#18181B]">MainActivity.kt</span>,{" "}
+              <span className="font-mono text-[11px] text-[#18181B]">SonaAudioRingView.kt</span>, layout, manifest, and APK workflow.
             </p>
           </div>
           <div className="rounded-lg border border-[#E4E4E0] bg-white p-4">
-            <p className="text-xs font-semibold text-[#18181B]">02. Add Manifest & Queries</p>
+            <p className="text-xs font-semibold text-[#18181B]">02. Build APK on GitHub</p>
             <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
-              Replace <span className="font-mono text-[11px] text-[#18181B]">AndroidManifest.xml</span>{" "}
-              with <span className="font-mono text-[11px] text-[#18181B]">RECORD_AUDIO</span>,{" "}
-              <span className="font-mono text-[11px] text-[#18181B]">READ_CONTACTS</span>,{" "}
-              <span className="font-mono text-[11px] text-[#18181B]">SET_ALARM</span>, and{" "}
-              <span className="font-mono text-[11px] text-[#18181B]">&lt;queries&gt;</span>.
+              Extract &amp; push files to a GitHub repo, then open{" "}
+              <span className="font-medium text-[#18181B]">Actions → Build APK → Run workflow</span> to get{" "}
+              <span className="font-mono text-[11px] text-[#18181B]">app-debug.apk</span>.
             </p>
           </div>
           <div className="rounded-lg border border-[#E4E4E0] bg-white p-4">
             <p className="text-xs font-semibold text-[#18181B]">03. Run on Device</p>
             <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
-              Say <span className="font-medium text-[#18181B]">"Sona torch on karo"</span>,{" "}
+              Install the APK and say{" "}
+              <span className="font-medium text-[#18181B]">"Sona torch on karo"</span>,{" "}
               <span className="font-medium text-[#18181B]">"Sona call ..."</span>, or{" "}
               <span className="font-medium text-[#18181B]">"सोना सब बंद कर दो"</span>.
             </p>
